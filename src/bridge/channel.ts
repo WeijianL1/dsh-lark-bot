@@ -1,4 +1,5 @@
 import { ChatContextReader } from './chat-context.js';
+import { notifyMailbox } from './mailbox.js';
 import { SmartIntervention, type InterventionOptions } from './smart-intervention.js';
 import { FeedbackLoop, type FeedbackLoopOptions } from '../feedback/loop.js';
 import { FeedbackService, feedbackAllowed } from '../feedback/service.js';
@@ -318,6 +319,10 @@ export async function startChannel(deps: StartChannelDeps): Promise<BridgeChanne
     const chatMode = msg.chatMode ?? msg.chatType;
     const botSender = msg.senderType === 'bot';
     if (msg.senderType && msg.senderType !== 'user' && !botSender) return;
+    // The independent inbox service re-fetches the original message and checks
+    // membership itself. Never queue a reserved command as an agent prompt.
+    if (!botSender && chatMode === 'p2p' && /^\/邮箱(?:\s|$)/u.test(msg.content.trim())
+        && notifyMailbox(msg.messageId)) return;
     const isolationMode = isolationStore.get(msg.chatId);
     // A peer bot has no human owner who could operate member-owned approval /
     // question cards. Keep its handoff in this instance's group/topic scope;
@@ -655,6 +660,11 @@ export async function startChannel(deps: StartChannelDeps): Promise<BridgeChanne
 
   channel.on({
     message: processMessage,
+    reject: (event) => {
+      // A direct sender outside the agent allowlist remains blocked from DSH.
+      // Only the opaque ID is available here, never the rejected message text.
+      if (event.reason === 'sender_not_allowed') notifyMailbox(event.messageId);
+    },
     cardAction: async (event) => {
       const value =
         event.action.value && typeof event.action.value === 'object'

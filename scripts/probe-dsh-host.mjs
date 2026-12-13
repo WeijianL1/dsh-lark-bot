@@ -36,16 +36,21 @@ if (process.env.DSH_HOST_PROBE_PROFILE_NODE_MODULES) {
 if (process.env.DSH_HOST_PROBE_SESSIONS) await cp(process.env.DSH_HOST_PROBE_SESSIONS, join(home, 'sessions'), { recursive: true });
 const expectedSessions = [];
 async function inventory(directory) {
+  let generation = -1;
+  let file;
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const file = join(directory, entry.name);
-    if (entry.isDirectory()) await inventory(file);
-    else if (/^session\.jsonl(?:\.zstd)?$/.test(entry.name)) {
-      const bytes = file.endsWith('.zstd') ? execFileSync('zstd', ['-dc', file], { maxBuffer: 256 * 1024 * 1024 }) : await readFile(file);
-      const header = JSON.parse(bytes.toString('utf8').split('\n')[0]);
-      if (header.type !== 'session' || typeof header.id !== 'string') throw new Error('Unsupported legacy header');
-      expectedSessions.push({ sessionId: header.id, hasCwd: typeof header.cwd === 'string', child: header.delegationDepth > 0 });
-    }
+    if (entry.isDirectory()) { await inventory(join(directory, entry.name)); continue; }
+    const match = /^session(?:\.v([0-9]+))?\.jsonl(?:\.zstd)?$/.exec(entry.name);
+    if (!match) continue;
+    // An upgraded session keeps the old file beside the current log.
+    const version = Number(match[1] ?? 0);
+    if (version > generation) { generation = version; file = join(directory, entry.name); }
   }
+  if (!file) return;
+  const bytes = file.endsWith('.zstd') ? execFileSync('zstd', ['-dc', file], { maxBuffer: 256 * 1024 * 1024 }) : await readFile(file);
+  const header = JSON.parse(bytes.toString('utf8').split('\n')[0]);
+  if (header.type !== 'session' || typeof header.id !== 'string') throw new Error('Unsupported legacy header');
+  expectedSessions.push({ sessionId: header.id, hasCwd: typeof header.cwd === 'string', child: header.delegationDepth > 0 });
 }
 if (process.env.DSH_HOST_PROBE_SESSIONS) await inventory(join(home, 'sessions'));
 const adapter = join(root, 'adapter.mjs');
@@ -166,7 +171,7 @@ export function apply(ctx) {
     const repaired = await feedbackGenerator(() => ctx.llm)({ system: 'Repair the answer without tools', prompt: 'Synthetic correction', provider: 'compat-host', model: 'compat-model', signal: AbortSignal.timeout(10000) });
     if (repaired !== 'Host probe passed') throw new Error('Tool-free feedback generation failed');
     await stopLearning();
-    if (observations.length !== 2 || !observations[1].answer?.includes('Host probe passed')) throw new Error('Conversation learning lost the previous answer or user event');
+    if (observations.length !== 2 || !observations[1].answer?.includes('Host probe passed')) throw new Error('Conversation learning lost the previous answer or user event: ' + JSON.stringify(observations.map(row => ({ hasAnswer: !!row.answer, hasReason: !!row.reason }))));
     await adapter.dispose();
     console.log('NATIVE_HOST_PROBE_OK');
   })().catch(error => console.error('NATIVE_HOST_PROBE_FAILED', error));

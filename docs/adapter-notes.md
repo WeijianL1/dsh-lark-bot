@@ -202,7 +202,7 @@ SDK / ACP runtime 均自动装配；SDK 还装配 `dsh-lark-bot/approval`，ACP 
    `src/adapters/dsh/`，宿主工具 registry 兼容 seam 隔离在 `src/notify/` 的 raw-schema 边界。
    锁定版本、升级政策与自动化探测见 [`COMPATIBILITY.md`](COMPATIBILITY.md)；
    版本常量统一取自 `src/config/dsh-compat.ts`。
-5. **Node 版本**：dsh 要求 `node ^22.19 || >=24`；桥接层 `package.json` engines 为 `>=22.19`。统一用 ≥22.19。
+5. **Node 版本**：dsh 要求 `node >=24.9`；桥接层 `package.json` engines 为 `>=24.9`。统一用 ≥24.9。
 6. **rc.8 精确锁定**：SDK client/server 与 ACP 顶层包精确 pin，本仓库 lockfile peer 图由
    pnpm override 固定为 rc.8；npm 包族的 `latest` / `next` 不同步，不能用裸 dist-tag 代替矩阵。
    托管 profile 核对顶层实际 manifest 并自动修复旧 rc.7 安装；override 不向下游传播，因此新上游

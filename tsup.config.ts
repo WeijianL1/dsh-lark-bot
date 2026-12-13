@@ -17,7 +17,7 @@ export default defineConfig([
       skill: 'src/skill/index.ts',
     },
     format: ['esm'],
-    target: 'node22',
+    target: 'node24',
     platform: 'node',
     loader: { '.py': 'text' },
     splitting: false,

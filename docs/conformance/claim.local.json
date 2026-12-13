@@ -1,13 +1,13 @@
 {
   "claimVersion": "0.15",
-  "subject": "io.github.plutokeating.dsh-lark-bot@0.19.17-fork.3",
+  "subject": "io.github.plutokeating.dsh-lark-bot@0.19.17-fork.4",
   "specVersion": "community-v0.15",
-  "hostDescriptorDigest": "sha256:b440a6f6548c56d9b7e07627ddd3c5324fbdba5efca646eb010435d523d6b4a1",
-  "artifactDigest": "sha256:eb03a8d3657827dadbd3a5bfe782003381582b610993f6ff9ede034bf233e421",
-  "suiteVersion": "dsh-lark-bot-ci-local/0.19.17-fork.3",
+  "hostDescriptorDigest": "sha256:3e27a1cb4a4c60324e5cd4aa90931043bcaf9200ed1c271553c9ffbb6706cba5",
+  "artifactDigest": "sha256:ff395e6d1147521a59485325d1f69a9444e950ece7e4fb7ebcb112311acd29d2",
+  "suiteVersion": "dsh-lark-bot-ci-local/0.19.17-fork.4",
   "evidenceLevel": "Tested",
   "result": "pass",
-  "testedAt": "2026-10-19T04:32:46.516740+00:00",
+  "testedAt": "2026-12-13T08:24:03.054208+00:00",
   "runtime": "node-24/linux-x64/local-profile-fixture",
   "revoked": false,
   "failedRequirements": []

@@ -18,7 +18,7 @@ WebSocket 长连接（出站），**不需要公网 IP、域名、服务器或�
 
 | 项目 | 要求 |
 | --- | --- |
-| Node.js | ≥ 22.19 |
+| Node.js | ≥ 24.9 |
 | DeepSeek Harness | 已安装 `dsh` 并配置 `DEEPSEEK_API_KEY` |
 | 飞书 / Lark | 一个可扫码登录的账号 |
 | 网络 | 可访问飞书开放平台（大陆网络可直接使用） |

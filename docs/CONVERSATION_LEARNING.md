@@ -13,6 +13,7 @@ DSH_CONVERSATION_LEARNING=true
 
 对话开关默认关闭。需要在同一个 DSH profile 内运行宿主插件和模型服务。
 本模块使用 Cordis 注入的 `agents` 和 `llm` 服务；只监听实际根 Agent，从开启后的新回合开始，不扫描历史聊天。
+DSH 0.2.2 从 `agents.list()` 获取现有 Agent，跳过子会话与委派任务。通过 `agent/created` 和 `agent/disposed` 按实例绑定与解绑，重建同一 ID 时独立处理。
 飞书支持当前 Web adapter 的消息关联路径；本地 Web 支持有 RPC 来源、未绑定飞书的会话。
 SDK/ACP 子进程不在此宿主监听范围内。飞书绑定会话中无法确认发言人的输入跳过，不猜测归属。
 

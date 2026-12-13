@@ -200,13 +200,15 @@ export interface ProfileConfig {
 
 ### 2.2 dsh Web settings contract
 
+DSH 0.2.2-rc.5 exposes the Host write grant as `ConfigFormSnapshot.writable`. The settings card and its diagnostics both require `ready` and `writable` for editing. There is no separate `mode` field.
+
 `src/plugin.ts` 导出同名 `interface Config` 与 Schemastery `const Config`，并注册 namespace
 `dsh-lark-bot`。composition base 会读取实际 `ConfigStore` profile，因此扫码绑定的 App ID、workspace、
 模型可见；`appSecret` 标记 `role('secret')`，任何 redacted describe 都只公开 secret path、不公开值。
 
 包导出 `./client → dist/client.js`，`package.json#dsh.client` 声明 `platform=web` 并注入
 `@deepseek-ai/dsh-client-ui-settings-plugins`。browser half 以同一 namespace key 注册
-`settings.plugin.item`；写操作只通过 `SettingsScope.set/unset`（带 revision fence），remote/memory
+`settings.plugins.tab`；写操作只通过 `SettingsScope.set/unset`（带 revision fence），Host 授权的
 只读 scope 禁用保存。Host watcher 只对凭据、区域、workspace、adapter 等连接字段串行 reload bridge
 generation；模型、并行数和提醒默认值调用 engine `updateSafeSettings`，从下一任务/提醒生效且不停止
 active run。settings seam 不存在时插件继续使用 Cordis/env/profile composition。诊断按钮直接检查
@@ -397,7 +399,8 @@ per-scope 向导状态由 `src/bot/wizard-store.ts` 持有（30 分钟无操作�
 dsh 兼容矩阵的**单一事实来源**为 `src/config/dsh-compat.ts`（`DSH_COMPATIBILITY`），
 供 `sdk-runtime.ts` / `acp-runtime.ts` 的版本常量引用；升级流程见
 [`COMPATIBILITY.md`](COMPATIBILITY.md)。
-当前 rc.8 runtime profile 会校验物理安装包的精确版本，不能仅凭目录或 lockfile 存在判定 ready；
+SDK 附件上传扩展沿用官方 SDK server 的注入项（包括 `workingDirectory`），额外请求 `attachments`。
+当前 runtime profile 会校验物理安装包的精确版本，不能仅凭目录或 lockfile 存在判定 ready；
 不匹配时 `ensureSdkProfile` / `ensureAcpProfile` 使用 `pnpm install --force` 刷新物理内容；SDK 路径
 还用 Node 模块解析校验 `dsh-lark-bot/sdk-server` 实际使用的主插件依赖树（兼容 pnpm 与 npm/npx
 扁平布局），损坏时向上定位其 pnpm project 并强制刷新；

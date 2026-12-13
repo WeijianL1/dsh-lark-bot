@@ -4,7 +4,7 @@ import type { ConversationEvidence, LearningIdentity } from './journal.js';
 import { log } from '../core/logger.js';
 
 interface Message { id?: string; role?: string; source?: { kind?: string; rpcId?: string }; content?: Array<{ type?: string; text?: string }> }
-interface Session { id: string; header?: { cwd?: string; origin?: string } }
+interface Session { id: string; header?: { cwd?: string; origin?: string; delegationDepth?: number } }
 interface Agent { id: string; session: Session; ctx: Context }
 export interface ConversationLearningPort {
   resolve(sessionId: string, workspace: string, rpcId?: string): (LearningIdentity & { originalText?: string }) | undefined;
@@ -16,16 +16,20 @@ const textOf = (message: Message) => (message.content ?? []).filter(c => c.type 
 
 /** Host lifecycle adapter: only actual user messages; no transcript polling or assistant self-learning. */
 export function attachConversationLearning(ctx: Context, port: ConversationLearningPort): () => Promise<void> {
-  const stops: Array<() => void> = [];
-  const installed = new Set<string>();
+  const installed = new Map<Agent, () => void>();
   let tail = Promise.resolve();
   let closed = false;
   const enqueue = (operation: () => Promise<void>) => {
     tail = tail.then(async () => { await operation(); }).catch(() => { log.warn('conversation-learning', 'capture-unavailable', {}); });
   };
   const install = (agent: Agent) => {
-    if (installed.has(agent.id) || agent.session.header?.origin === 'subagent') return;
-    installed.add(agent.id);
+    const header = agent.session.header;
+    if (installed.has(agent) || header?.origin === 'subagent' || (header?.delegationDepth ?? 0) > 0) return;
+    const stops: Array<() => void> = [];
+    installed.set(agent, () => {
+      installed.delete(agent);
+      for (const stop of stops.splice(0).reverse()) stop();
+    });
     const activityId = `${agent.session.id}:${randomUUID()}`;
     let pending: Array<Omit<ConversationEvidence, 'key' | 'recordId'>> = [];
     let prior: { actor: string; chat: string; answer: string } | undefined;
@@ -77,14 +81,13 @@ export function attachConversationLearning(ctx: Context, port: ConversationLearn
       answer = '';
       enqueue(async () => { try { for (const input of completed) await port.observe({ ...input, createdAt: Date.now() }); } finally { if (activityVersion === completedVersion) clearBusy(); } });
     }));
-    stops.push(events.on('agent/session-start', () => { pending = []; prior = undefined; answer = ''; clearBusy(); }));
   };
-  const injection = ctx.inject(['agents'], (injected) => {
-    const host = injected as unknown as { agents: { roots(): Agent[] }; on(name: string, callback: (payload: { agent: Agent }) => void): () => void };
-    const start = stops.length;
-    const off = host.on('agent/created', ({ agent }) => install(agent));
-    for (const agent of host.agents.roots()) install(agent);
-    return () => { off(); for (const stop of stops.splice(start).reverse()) stop(); installed.clear(); };
+  const clear = () => { for (const uninstall of installed.values()) uninstall(); };
+  const injection = ctx.inject(['agents'], (host) => {
+    const offCreated = host.on('agent/created', ({ agent }) => { install(agent); return undefined; });
+    const offDisposed = host.on('agent/disposed', ({ agent }) => { installed.get(agent)?.(); });
+    for (const agent of host.agents.list()) install(agent);
+    return () => { offCreated(); offDisposed(); clear(); };
   });
-  return async () => { closed = true; for (const stop of stops.reverse()) stop(); await injection.dispose(); await tail; };
+  return async () => { closed = true; clear(); await injection.dispose(); await tail; };
 }

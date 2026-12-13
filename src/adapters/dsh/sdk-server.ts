@@ -6,12 +6,13 @@ import {
 import {
   Config,
   HarnessSdkJsonRpcServer,
+  inject as sdkInject,
   type JsonRpcConfig,
 } from '@deepseek-ai/dsh-sdk-jsonrpc-server';
 import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol';
 
 export const name = 'sdk-jsonrpc-server';
-export const inject = ['agents', 'attachments'];
+export const inject = [...new Set([...sdkInject, 'attachments'])];
 export { Config };
 
 function uploadImages(params: Record<string, unknown> | undefined): EncodedImageAttachment[] {

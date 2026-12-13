@@ -26,7 +26,7 @@ Make DeepSeek Harness a member of your Feishu/Lark and drive your local coding a
 
 ## Quick start
 
-**Prerequisites:** DeepSeek Harness (`dsh`) is installed with `DEEPSEEK_API_KEY` configured; Node.js ≥ 22.19; a Feishu / Lark account.
+**Prerequisites:** DeepSeek Harness (`dsh`) is installed with `DEEPSEEK_API_KEY` configured; Node.js ≥ 24.9; a Feishu / Lark account.
 
 ```bash
 npx dsh-lark-bot@latest setup --profile dsh-lark   # ① one-command install (into a dsh profile + safety-net guardian by default)
@@ -114,8 +114,8 @@ Command help, status, and cards are bilingual; `/help` is the full authoritative
 
 ## Compatibility
 
-- **DeepSeek Harness (`dsh`)**: verified against **0.2.0-rc.2** (2026-10-08) via the official `@deepseek-ai/dsh-sdk-client` / `dsh-acp`; locked versions & upgrade policy in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
-- **Runtime**: Node.js ≥ 22.19; **Platforms**: Linux / macOS / Windows. Default adapter `sdk` (native resume / streaming / image blocks); switchable to `acp` / `headless` / `web`.
+- **DeepSeek Harness (`dsh`)**: verified against **0.2.2-rc.5** (2026-12-13) via the official `@deepseek-ai/dsh-sdk-client` / `dsh-acp`; locked versions & upgrade policy in [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+- **Runtime**: Node.js ≥ 24.9; **Platforms**: Linux / macOS / Windows. Default adapter `sdk` (native resume / streaming / image blocks); switchable to `acp` / `headless` / `web`.
 
 ## Configuration
 

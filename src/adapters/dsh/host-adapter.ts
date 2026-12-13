@@ -1,3 +1,4 @@
+import { DSH_COMPATIBILITY } from '../../config/dsh-compat.js';
 import type { Context } from '@deepseek-ai/cordis';
 import type { SessionController } from '@deepseek-ai/dsh-api-session-controller';
 import type { SessionId } from '@deepseek-ai/dsh-session';
@@ -78,7 +79,7 @@ export class HostDshAdapter extends WebDshAdapter {
   }
 
   override async checkAvailability() {
-    return { ok: true, error: undefined, version: 'dsh-host@0.2.0-rc.2' };
+    return { ok: true, error: undefined, version: `dsh-host@${DSH_COMPATIBILITY.harness}` };
   }
 
   override async dispose(): Promise<void> {

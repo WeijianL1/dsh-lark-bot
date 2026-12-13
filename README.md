@@ -32,7 +32,7 @@
 
 ## 快速开始
 
-**前置**：本机已安装 DeepSeek Harness（`dsh`）并配置好 `DEEPSEEK_API_KEY`；Node.js ≥ 22.19；一个飞书 / Lark 账号。
+**前置**：本机已安装 DeepSeek Harness（`dsh`）并配置好 `DEEPSEEK_API_KEY`；Node.js ≥ 24.9；一个飞书 / Lark 账号。
 
 ```bash
 npx dsh-lark-bot@latest setup --profile dsh-lark   # ① 一键安装（装进 dsh profile + 默认装「安全网守护」）
@@ -122,8 +122,8 @@ dsh --profile dsh-lark                              # ② 启动
 
 ## 兼容性
 
-- **DeepSeek Harness（`dsh`）**：已验证 **0.2.0-rc.2**（2026-10-08），经官方 `@deepseek-ai/dsh-sdk-client` / `dsh-acp` 接入；锁定版本与升级政策见 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)。
-- **运行时**：Node.js ≥ 22.19；**平台**：Linux / macOS / Windows。adapter 默认 `sdk`（原生续跑 / 流式 / 图片块），可切 `acp` / `headless` / `web`。
+- **DeepSeek Harness（`dsh`）**：已验证 **0.2.2-rc.5**（2026-12-13），经官方 `@deepseek-ai/dsh-sdk-client` / `dsh-acp` 接入；锁定版本与升级政策见 [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)。
+- **运行时**：Node.js ≥ 24.9；**平台**：Linux / macOS / Windows。adapter 默认 `sdk`（原生续跑 / 流式 / 图片块），可切 `acp` / `headless` / `web`。
 
 ## 配置说明
 

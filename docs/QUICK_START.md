@@ -4,9 +4,9 @@
 
 ## 1. 前置条件
 
-- Node.js ≥ 22.19
+- Node.js ≥ 24.9
 - 已安装 DeepSeek Harness（`dsh`）并配置 `DEEPSEEK_API_KEY`
-- 此 fork 的兼容基线为 dsh `0.2.0-rc.2`；旧版部署请先按 [升级说明](UPGRADE_DSH_020.md) 保留回滚环境
+- 此 fork 的兼容基线为 dsh `0.2.2-rc.5`；旧版部署请先按 [升级说明](UPGRADE_DSH_020.md) 保留回滚环境
 - 一个飞书 / Lark 账号
 
 DSH 0.2 原生 Host 中，配置好 Codex OAuth 后可直接在飞书 `/model` 或 `/config`

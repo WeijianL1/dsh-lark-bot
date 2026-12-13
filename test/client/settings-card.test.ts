@@ -42,7 +42,6 @@ describe('dsh Web settings card', () => {
       status: 'ready',
       value: { tenant: 'feishu', adapter: 'sdk' },
       writable: false,
-      mode: 'memory',
     })).toMatch(/App ID.*远端只读/s);
   });
 

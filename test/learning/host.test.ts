@@ -5,7 +5,7 @@ function fixture() {
   const listeners = new Map<string, (...args: any[]) => any>();
   const session = { id: 'session', header: { cwd: '/project' } };
   const agent = { id: 'session', session, ctx: { on: (name: string, fn: (...args: any[]) => any) => { listeners.set(name, fn); return () => listeners.delete(name); } } };
-  const context = { inject: (_names: string[], callback: (ctx: unknown) => unknown) => { callback({ agents: { roots: () => [agent] }, on: () => () => {} }); return { dispose: async () => {} }; } } as unknown as Context;
+  const context = { inject: (_names: string[], callback: (ctx: unknown) => unknown) => { callback({ agents: { list: () => [agent] }, on: () => () => {} }); return { dispose: async () => {} }; } } as unknown as Context;
   const port: ConversationLearningPort = { resolve: vi.fn((_session, workspace, rpc) => rpc === 'foreign' ? undefined : ({ workspace, chatId: rpc === 'lark' ? 'chat' : 'local-web', chatType: 'p2p' as const, actorId: 'alice', transport: rpc === 'lark' ? 'feishu' as const : 'local' as const, ...(rpc === 'lark' ? { originalText: '以后请先给结论。' } : {}) })), observe: vi.fn(async () => {}), recall: vi.fn(async () => 'Prior scoped lesson'), activity: vi.fn() };
   const stop = attachConversationLearning(context, port);
   const step = (messages: any[]) => listeners.get('agent/pre-step')!({ step: 1, signal: new AbortController().signal }, async () => ({ kind: 'enter', messages }));
@@ -32,19 +32,51 @@ it('does not capture an unfinished turn or learn from its own injected memories'
   const f = fixture(); await f.step([message('one', 'web', 'plugin')]); await f.stop(); expect(f.port.observe).not.toHaveBeenCalled();
 });
 
+it('adopts root agents only and handles same-ID replacement within one registry', async () => {
+  const events = new Map<string, (payload: unknown) => void>();
+  const makeAgent = (delegationDepth: number) => ({
+    id: 'same-id',
+    session: { id: 'same-id', header: { cwd: '/project', delegationDepth } },
+    ctx: { on: vi.fn(() => vi.fn()) },
+  });
+  const first = makeAgent(0);
+  const child = makeAgent(1);
+  const next = makeAgent(0);
+  const host = {
+    agents: { list: () => [first, child] },
+    on: (name: string, callback: (payload: unknown) => void) => {
+      events.set(name, callback);
+      return () => events.delete(name);
+    },
+  };
+  const context = { inject: (_names: string[], callback: (ctx: unknown) => () => void) => ({ dispose: callback(host) }) };
+  const stop = attachConversationLearning(context as unknown as Context, {
+    resolve: () => undefined, observe: async () => {}, recall: async () => '', activity: () => {},
+  });
+  expect(first.ctx.on).toHaveBeenCalledTimes(2);
+  expect(child.ctx.on).not.toHaveBeenCalled();
+  events.get('agent/disposed')!({ agent: first });
+  for (const result of first.ctx.on.mock.results) expect(result.value).toHaveBeenCalledOnce();
+  events.get('agent/created')!({ agent: next });
+  events.get('agent/created')!({ agent: next });
+  expect(next.ctx.on).toHaveBeenCalledTimes(2);
+  await stop();
+  for (const result of next.ctx.on.mock.results) expect(result.value).toHaveBeenCalledOnce();
+});
+
 it('reinstalls same-ID agents after the actual Cordis registry service is reloaded', async () => {
   const root = new Context();
   const on = vi.fn(() => vi.fn());
   const agent = { id: 'same-id', session: { id: 'same-id', header: { cwd: '/project' } }, ctx: { on } };
   class Registry extends Service {
     constructor(ctx: Context) { super(ctx, 'agents'); }
-    roots() { return [agent]; }
+    list() { return [agent]; }
   }
   try {
     let provider = root.plugin(Registry); await provider;
     await root.plugin(ctx => attachConversationLearning(ctx, { resolve: () => undefined, observe: async () => {}, recall: async () => '', activity: () => {} }));
-    expect(on).toHaveBeenCalledTimes(3);
+    expect(on).toHaveBeenCalledTimes(2);
     await provider.dispose(); provider = root.plugin(Registry); await provider;
-    expect(on).toHaveBeenCalledTimes(6);
+    expect(on).toHaveBeenCalledTimes(4);
   } finally { await root.fiber.dispose(); }
 });

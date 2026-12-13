@@ -86,12 +86,10 @@ export function draftFrom(value: BrowserSettings | undefined): SettingsDraft {
   };
 }
 
-export interface BrowserDiagnosticSnapshot {
-  status: 'loading' | 'ready' | 'unavailable';
-  value: BrowserSettings | undefined;
-  writable: boolean;
-  mode: 'host' | 'memory';
-}
+export type BrowserDiagnosticSnapshot = Pick<
+  ReturnType<SettingsScope<BrowserSettings>['getSnapshot']>,
+  'status' | 'value' | 'writable'
+>;
 
 /** A direct, secret-free Web diagnosis; Feishu commands remain the deep fallback. */
 export function buildWebDiagnostic(snapshot: BrowserDiagnosticSnapshot): string {
@@ -103,7 +101,7 @@ export function buildWebDiagnostic(snapshot: BrowserDiagnosticSnapshot): string 
   if (!value.appId) findings.push('未检测到 App ID，请先填写飞书/Lark 应用 ID。');
   if (!value.workspace) findings.push('未设置默认项目文件夹；新任务可能无法进入预期项目。');
   if (!value.model) findings.push('未设置默认模型；将继承 dsh/profile 默认值。');
-  if (snapshot.mode === 'memory' || !snapshot.writable) {
+  if (!snapshot.writable) {
     findings.push('当前是远端只读视图；修改设置需打开运行 dsh 的本机 Web。');
   }
   if (findings.length === 0) {

@@ -1,13 +1,13 @@
 {
   "claimVersion": "0.15",
-  "subject": "io.github.plutokeating.dsh-lark-bot@0.19.17-fork.3",
+  "subject": "io.github.plutokeating.dsh-lark-bot@0.19.17-fork.4",
   "specVersion": "community-v0.15",
-  "hostDescriptorDigest": "sha256:993dd0fccfcd38c2d7bad2186ed725fa524a58f5572fe9df248d37d4319dbd47",
-  "artifactDigest": "sha256:eb03a8d3657827dadbd3a5bfe782003381582b610993f6ff9ede034bf233e421",
-  "suiteVersion": "dsh-lark-bot-ci-local/0.19.17-fork.3",
+  "hostDescriptorDigest": "sha256:a440c2a4b5acbab4582fb52ba2e47d6b85c02baeae8cf395a223ea1abe474547",
+  "artifactDigest": "sha256:ff395e6d1147521a59485325d1f69a9444e950ece7e4fb7ebcb112311acd29d2",
+  "suiteVersion": "dsh-lark-bot-ci-local/0.19.17-fork.4",
   "evidenceLevel": "Tested",
   "result": "pass",
-  "testedAt": "2026-10-19T04:32:46.517052+00:00",
+  "testedAt": "2026-12-13T08:24:03.055739+00:00",
   "runtime": "node-24/linux-x64/remote-profile-fixture",
   "revoked": false,
   "failedRequirements": []

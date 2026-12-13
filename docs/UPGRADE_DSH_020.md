@@ -1,8 +1,12 @@
 # Fork upgrade to DSH 0.2
 
-This fork targets DSH `0.2.0-rc.2`, Lark `0.19.17-fork.3`, Codex Connect
-`0.2.0-alpha.2`, and Mnemon `0.5.24`. The fork baseline is Lark origin/main
-`d91dfa2`; the upstream Lark baseline remains `6e722e0` (`0.19.16`).
+This fork targets DSH `0.2.2-rc.5`, Lark `0.19.17-fork.4`, and Node.js >=24.9.0. The fork baseline is Lark origin/main
+`b485b2d`; the upstream Lark baseline remains `6e722e0` (`0.19.16`).
+
+Use the npm latest DSH cohort, including Cordis 4.1, Cosmokit 1.9 and
+Schemastery 3.19. Mixing in the next-channel 0.3 prerelease or Cordis 4.2
+can break shared Host service identity. Host profile changes must retain the
+bootstrap link described below.
 
 ## Runtime compatibility
 
@@ -133,5 +137,5 @@ DSH_HOST_PROBE_BIN=/path/to/dsh/lib/bin.js node scripts/probe-dsh-host.mjs
 
 Set `DSH_HOST_PROBE_SESSIONS` to a prepared, private snapshot to verify every
 source historical session, checks inventory coverage, fully replay-validates child
-logs without activating them, and pages through root histories. The probe copies that snapshot into another isolated
+logs without activating them, and pages through root histories. When an upgraded session keeps multiple physical log generations, only the newest generation per directory enters the inventory. The probe copies that snapshot into another isolated
 home. It does not connect to Feishu or read OAuth credentials.

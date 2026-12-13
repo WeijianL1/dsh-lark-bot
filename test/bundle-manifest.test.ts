@@ -20,11 +20,11 @@ describe('dsh bundle manifest', () => {
     expect(pkg.exports?.['./file']).toBeDefined();
     expect(pkg.exports?.['./secret']).toBeDefined();
     expect(pkg.files).toContain('cordis.patch.yml');
-    expect(pkg.peerDependencies?.['@deepseek-ai/cordis']).toMatch(/^(\^|>=)/);
+    expect(pkg.peerDependencies?.['@deepseek-ai/cordis']).toBe('~4.1.0');
     // Tool plugins register raw JSON-Schema definitions against the host
     // registry; a direct dsh-tools dependency can create a second Symbol realm.
     expect(pkg.dependencies?.['@deepseek-ai/dsh-tools']).toBeUndefined();
-    expect(pkg.dependencies?.['@deepseek-ai/dsh-skill']).toBe('0.2.0-rc.2');
+    expect(pkg.dependencies?.['@deepseek-ai/dsh-skill']).toBe('0.2.2-rc.5');
   });
 
   it('ships a bundle patch whose row references the plugin entry', async () => {

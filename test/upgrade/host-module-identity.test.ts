@@ -12,7 +12,7 @@ async function fixture(run: (root: string, check: () => string) => Promise<void>
     for (const pkg of ['host/node_modules/@deepseek-ai/dsh-app-boot', 'profile/node_modules/@deepseek-ai/dsh-app-boot', 'profile/node_modules/@deepseek-ai/dsh-config-editor']) {
       const path = join(root, pkg);
       await mkdir(path, { recursive: true });
-      await writeFile(join(path, 'package.json'), JSON.stringify({ name: pkg.split('/').at(-1), version: '0.2.0-rc.2', main: 'index.js' }));
+      await writeFile(join(path, 'package.json'), JSON.stringify({ name: pkg.split('/').at(-1), version: '0.2.2-rc.5', main: 'index.js' }));
       await writeFile(join(path, 'index.js'), 'module.exports = {};\n');
     }
     await run(root, () => execFileSync(process.execPath, [checker, '--host-bin', join(root, 'host/bin.js'), '--profile', join(root, 'profile')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));

@@ -179,7 +179,7 @@ TUI/WebUI 的 active session 不参与 binding 决策。
    `@deepseek-ai/dsh-settings` 注册 `dsh-lark-bot` namespace 与 Schemastery schema，先把
    `ConfigStore` 中扫码绑定后实际生效的 profile 合入 composition base；`appSecret` 使用
    `role('secret')`，wire describe 不返回值。包内 `src/client/` 构建为 loader 的 lazy-CJS
-   `dist/client.js`，通过 `dsh.client` 注入官方 `settings.plugin.item`，因此无需改动 dsh Web。
+   `dist/client.js`，通过 `dsh.client` 注入官方 `settings.plugins.tab`，因此无需改动 dsh Web。
    scope watcher 将凭据/区域/workspace/adapter 等连接配置串行执行 `service.stop → service.start`，
    旧 generation 完整清理后才启动新配置；模型、并行数与默认提醒通过 `updateSafeSettings` 热更新，
    只影响后续任务/提醒而不终止 active run。settings provider 缺失时回退 composition config。scope

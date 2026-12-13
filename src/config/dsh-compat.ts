@@ -22,10 +22,10 @@ export interface DshCompatibility {
 }
 
 export const DSH_COMPATIBILITY: DshCompatibility = {
-  harness: '0.2.0-rc.2',
-  sdkClient: '0.2.0-rc.2',
-  sdkServer: '0.2.0-rc.2',
-  acp: '0.2.0-rc.2',
-  node: '>=22.19.0',
-  verifiedAt: '2026-10-08',
+  harness: '0.2.2-rc.5',
+  sdkClient: '0.2.2-rc.5',
+  sdkServer: '0.2.2-rc.5',
+  acp: '0.2.2-rc.5',
+  node: '>=24.9.0',
+  verifiedAt: '2026-12-13',
 };

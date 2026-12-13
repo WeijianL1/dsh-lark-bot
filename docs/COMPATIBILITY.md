@@ -7,15 +7,15 @@
 
 ## 1. 兼容矩阵
 
-> 最后验证：2026-10-08（隔离 DSH_HOME；原生 Web/Host 流式回答、用量、续接和历史；SDK/ACP 任务、提问、审批和 SDK 显式重启冲突）。旧 SQLite 驱动已从 DSH 0.2 移除，本矩阵使用 JSONL。历史数据转换另见 [升级说明](UPGRADE_DSH_020.md)。
+> 最后验证：2026-12-13（隔离 DSH_HOME；原生 Web/Host 流式回答、用量、续接和历史；SDK/ACP 任务、提问、审批和 SDK 显式重启冲突）。旧 SQLite 驱动已从 DSH 0.2 移除，本矩阵使用 JSONL。历史数据转换另见 [升级说明](UPGRADE_DSH_020.md)。
 
 | 组件 | 锁定版本 | 说明 |
 | :--- | :--- | :--- |
-| DeepSeek Harness CLI（`dsh`） | `0.2.0-rc.2` | SDK / ACP runtime initialize 握手实测通过 |
-| `@deepseek-ai/dsh-sdk-client` | `0.2.0-rc.2` | `package.json` 精确锁定（`dependencies`） |
-| `@deepseek-ai/dsh-sdk-jsonrpc-server` | `0.2.0-rc.2` | SDK runtime profile 安装版本（`dsh-compat.ts`） |
-| `@deepseek-ai/dsh-acp` | `0.2.0-rc.2` | ACP runtime profile 安装版本（`dsh-compat.ts`） |
-| Node.js | `>=22.19.0` | `engines` 与 `dsh-compat.ts` 一致 |
+| DeepSeek Harness CLI（`dsh`） | `0.2.2-rc.5` | SDK / ACP runtime initialize 握手实测通过 |
+| `@deepseek-ai/dsh-sdk-client` | `0.2.2-rc.5` | `package.json` 精确锁定（`dependencies`） |
+| `@deepseek-ai/dsh-sdk-jsonrpc-server` | `0.2.2-rc.5` | SDK runtime profile 安装版本（`dsh-compat.ts`） |
+| `@deepseek-ai/dsh-acp` | `0.2.2-rc.5` | ACP runtime profile 安装版本（`dsh-compat.ts`） |
+| Node.js | `>=24.9.0` | `engines` 与 `dsh-compat.ts` 一致 |
 
 版本约束规则：
 
@@ -26,13 +26,13 @@
   防止两份模块级 scheduler Symbol。lockfile 不允许混入任何非当前矩阵版本的 dsh core 包。
 - `dsh-compat.ts` 是唯一事实来源；`scripts/check-dsh-upstream.mjs` 会校验它和
   `package.json` 的 `dsh-sdk-client` 版本一致，不一致即报错（防漂移）。
-- 模型 / provider / 凭据管理走 dsh 官方 `settings.yaml` + `.credentials.yaml` 存储协议，
+- 原生 Web 使用宿主模型注册表与默认模型服务，独立 SDK/ACP 通过各自 profile 配置 provider，
   与 SDK 版本无关；SDK/ACP 协议漂移集中在 `src/adapters/dsh/`，宿主工具 registry 漂移
   集中在 `src/notify/` 的 raw-schema 注册边界。
 
 ## 2. 升级政策
 
-DeepSeek Harness 处于 developer preview（0.1.0-rc 系列），接口频繁破坏性变更。政策：
+DeepSeek Harness 处于 developer preview（0.2.2-rc 系列），接口频繁破坏性变更。政策：
 
 1. **优先跟随 stable**：`latest` dist-tag 出现非 rc 稳定版（或 rc 更高版本）时，按第 3 节流程升级。
 2. **不在 rc 迭代期盲目追新**：除非修复直接影响本 bot 的缺陷，否则保持冻结版本，
@@ -41,7 +41,7 @@ DeepSeek Harness 处于 developer preview（0.1.0-rc 系列），接口频繁破
 
 ## 3. 升级操作手册（Upgrade Runbook）
 
-以从当前 `0.2.0-rc.2` 升级到 `X.Y.Z` 为例：
+以从当前 `0.2.2-rc.5` 升级到 `X.Y.Z` 为例：
 
 1. **确认上游**：`pnpm upstream:report`（或每日 CI `upstream-release-watch` 任务）合并检查
    GitHub Releases 与 npm 全版本/time/dist-tags；阅读自动创建的 `upstream-update` Issue，再人工判断
